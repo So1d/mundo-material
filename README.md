@@ -3,16 +3,16 @@
 Este diretório contém os protótipos de alta fidelidade e interativos desenvolvidos para validar exclusivamente os **Requisitos Funcionais (RFS)** do trabalho de Engenharia de Software.
 
 ## 🚀 Como Executar
-Basta dar um duplo clique no arquivo [index.html](file:///home/machado/Downloads/alano/mockups/index.html) ou abri-lo em qualquer navegador web moderno. O protótipo é autônomo, responsivo e não necessita de nenhum servidor ou banco de dados externo.
+Basta dar um duplo clique no arquivo [index.html](file:///home/machado/Downloads/alano/index.html) ou abri-lo em qualquer navegador web moderno. O protótipo é autônomo, responsivo e não necessita de nenhum servidor ou banco de dados externo.
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 1. **Estrutura:** HTML5 Semântico com foco em acessibilidade e IDs únicos.
-2. **Estilização:** CSS3 Vanilla moderno utilizando variáveis CSS, efeitos de Glassmorphism (efeito vidro), transições suaves e design dark mode premium.
-3. **Comportamento e Simulação:** JavaScript nativo (ES6+) para gerenciamento de estado em tempo real e simulação interativa dos fluxos operacionais.
-4. **Gráficos:** Chart.js via CDN para plotar relatórios e previsões.
-5. **Ícones:** Lucide Icons.
+2. **Estilização:** CSS3 Vanilla no estilo minimalista/brutalist (modo escuro) baseado no Sourcehut (sr.ht) — livre de gradients, sombras e arredondamentos desnecessários.
+3. **Comportamento e Simulação:** JavaScript nativo (ES6+) para gerenciamento de estado em tempo real e simulação interativa dos fluxos operacionais (com suporte a tecla `Esc` para fechar modais).
+4. **Gráficos:** Chart.js via CDN para plotagem de relatórios e previsões.
+5. **Ícones:** Baseado em textos e símbolos nativos da web (sem ícones externos de decoração).
 
 ---
 
