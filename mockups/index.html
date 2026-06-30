@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mundo do Material - Sistema de Gestão de Estoque</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Dashboard interativo do sistema Mundo do Material.">
+  <meta name="author" content="Guilherme, Evandro, Carlos, Luis">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for flat charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">~</div>
+      <div class="brand-name">Mundo do Material</div>
+    </div>
+    
+    <nav class="nav-sections">
+      <div class="nav-label">Geral</div>
+      <a class="nav-item active" onclick="switchTab('dashboard')">
+        <span>Dashboard</span>
+      </a>
+      
+      <div class="nav-label">Operações</div>
+      <a class="nav-item" onclick="switchTab('solicitacoes')" id="nav-solicitacoes">
+        <span>Solicitações</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('estoque')" id="nav-estoque">
+        <span>Estoque & Lotes</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('ordens')" id="nav-ordens">
+        <span>Ordens de Compra</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('entregas')" id="nav-entregas">
+        <span>Entregas Fornecedores</span>
+      </a>
+      
+      <div class="nav-label">Administrativo</div>
+      <a class="nav-item" onclick="switchTab('pagamentos')" id="nav-pagamentos">
+        <span>Pagamentos</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('cadastros')" id="nav-cadastros">
+        <span>Cadastros</span>
+      </a>
+      <a class="nav-item" onclick="switchTab('relatorios')" id="nav-relatorios">
+        <span>Relatórios & Previsão</span>
+      </a>
+      
+      <div class="nav-label">Controle de Sistema</div>
+      <a class="nav-item" onclick="switchTab('usuarios')" id="nav-usuarios">
+        <span>Usuários</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div>Engenharia de Software</div>
+      <div>Alunos: Guilherme, Evandro, Carlos, Luis</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main-content">
+    
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-title-container">
+        <h1 class="header-title" id="current-tab-title">Dashboard Geral</h1>
+      </div>
+      
+      <div class="header-controls">
+        <!-- Manual simulation trigger for weekly tasks -->
+        <button class="btn" onclick="generateWeeklyForecastsAndReports()">
+          Simular Ciclo de 7 Dias
+        </button>
+
+        <div class="notification-bell" onclick="showNotificationPanel()">
+          <span>Notificações</span>
+          <span class="bell-badge" id="notif-badge" style="display:none;"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT PANELS -->
+
+    <!-- PANEL 1: DASHBOARD OVERVIEW -->
+    <div class="tab-panel active" id="panel-dashboard">
+      <!-- General KPI statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <span class="stat-title">Produtos Cadastrados</span>
+            <span class="stat-value" id="kpi-products">5</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <span class="stat-title">Estoque Baixo</span>
+            <span class="stat-value" id="kpi-low-stock" style="color:var(--color-danger);">1</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <span class="stat-title">Ordens Abertas</span>
+            <span class="stat-value" id="kpi-pos">3</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <span class="stat-title">Entregas Rejeitadas</span>
+            <span class="stat-value" id="kpi-rejected">1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions and System Logs -->
+      <div style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 20px;">
+        <!-- Log of operations -->
+        <div class="card-section">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">Auditoria de Movimentações</h2>
+              <span class="card-subtitle">Registro sequencial de ações executadas no inventário.</span>
+            </div>
+          </div>
+          
+          <div class="table-container" style="max-height: 300px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data/Hora</th>
+                  <th>Operação</th>
+                  <th>Módulo</th>
+                  <th>Operador</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="audit-log-body">
+                <!-- Prepopulated values added by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Explanatory note card for evaluation -->
+        <div class="card-section">
+          <div class="card-header">
+            <h2 class="card-title">Instruções</h2>
+          </div>
+          <p style="font-size: 0.8rem; line-height: 1.5; color: var(--text-muted);">
+            Este protótipo interativo simula o sistema Mundo do Material. Use o menu lateral para navegar ou utilize o assistente flutuante no canto inferior para inspecionar os requisitos do projeto.
+          </p>
+          <ul style="font-size: 0.75rem; color: var(--text-muted); margin-left: 12px; display: flex; flex-direction: column; gap: 6px;">
+            <li>Crie saídas na aba de <strong>Solicitações</strong>.</li>
+            <li>Use o <strong>Ajuste Manual</strong> para forçar baixos saldos e testar o reabastecimento automático.</li>
+            <li>Simule o ciclo semanal no topo para recalcular relatórios e previsões de consumo.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: SOLICITAÇÕES -->
+    <div class="tab-panel" id="panel-solicitacoes">
+      <div class="card-section" id="card-solicitacoes-form">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Nova Solicitação de Material</h2>
+            <span class="card-subtitle">Registrar saída interna de material de construção.</span>
+          </div>
+        </div>
+
+        <form id="solicitacao-form" onsubmit="handleRequestMaterial(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="sol-requester">Nome do Solicitante</label>
+              <input type="text" id="sol-requester" placeholder="Ex: Carlos Silva" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="sol-material">Material</label>
+              <select id="sol-material" required onchange="updateStockPreview()">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="sol-quantity">Quantidade</label>
+              <input type="number" id="sol-quantity" min="1" placeholder="Ex: 10" required>
+            </div>
+            
+            <div class="form-group" style="justify-content: flex-end;">
+              <div id="stock-preview" style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">
+                Selecione um item para ver o saldo.
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin-top: 15px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Registrar Solicitação</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card-section" id="card-solicitacoes-list">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Histórico de Solicitações</h2>
+            <span class="card-subtitle">Status das saídas efetuadas.</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Solicitante</th>
+                <th>Material</th>
+                <th>Qtd</th>
+                <th>Estoque no Momento</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Detalhes</th>
+              </tr>
+            </thead>
+            <tbody id="solicitacoes-table-body">
+              <!-- Prepopulated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: ESTOQUE & LOTES -->
+    <div class="tab-panel" id="panel-estoque">
+      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+        <button class="btn btn-primary" id="btn-tab-list-stock" onclick="switchEstoqueSubTab('list')">Catálogo e Estoque</button>
+        <button class="btn" id="btn-tab-entry-stock" onclick="switchEstoqueSubTab('entry')">Registrar Entrada</button>
+        <button class="btn" id="btn-tab-adjust-stock" onclick="switchEstoqueSubTab('adjust')">Ajuste Manual</button>
+      </div>
+
+      <!-- SUB-TAB 1: STOCK LIST -->
+      <div class="card-section" id="sub-panel-stock-list">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Controle de Produtos e Lotes</h2>
+            <span class="card-subtitle">Saldos físicos do estoque.</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Produto / Descrição</th>
+                <th>Código do Lote</th>
+                <th>Qtd em Estoque</th>
+                <th>Nível Mínimo</th>
+                <th>Status</th>
+                <th>Última Atualização</th>
+              </tr>
+            </thead>
+            <tbody id="products-table-body">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: REGISTRAR ENTRADA -->
+      <div class="card-section" id="sub-panel-stock-entry" style="display:none;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Registrar Entrada de Carga</h2>
+            <span class="card-subtitle">Vincula o recebimento à respectiva Ordem de Compra.</span>
+          </div>
+        </div>
+
+        <form id="entry-form" onsubmit="handleStockEntry(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="entry-po">Ordem de Compra</label>
+              <select id="entry-po" required onchange="onEntryPOChange()">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="entry-batch">Lote (Obrigatório)</label>
+              <input type="text" id="entry-batch" placeholder="Ex: LOT-CIM-2026" required>
+            </div>
+
+            <div class="form-group">
+              <label for="entry-qty">Quantidade Recebida</label>
+              <input type="number" id="entry-qty" min="1" placeholder="Ex: 50" required>
+            </div>
+
+            <div class="form-group">
+              <label for="entry-checker">Funcionário Responsável</label>
+              <input type="text" id="entry-checker" placeholder="Ex: Iago Monteiro" required>
+            </div>
+            
+            <div class="form-group full-width">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="entry-check-conformity" checked> Mercadoria em conformidade e sem avarias
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top: 15px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Registrar Recebimento</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SUB-TAB 3: AJUSTE MANUAL -->
+      <div class="card-section" id="sub-panel-stock-adjust" style="display:none;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Ajuste Manual de Inventário</h2>
+            <span class="card-subtitle">Realize correções manuais informando justificativa e responsável.</span>
+          </div>
+        </div>
+
+        <form id="adjust-form" onsubmit="handleManualAdjustment(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="adjust-product">Produto</label>
+              <select id="adjust-product" required>
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="adjust-type">Tipo de Ajuste</label>
+              <select id="adjust-type" required>
+                <option value="adicionar">Adicionar ao Estoque (+)</option>
+                <option value="remover">Remover do Estoque (-)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="adjust-qty">Quantidade</label>
+              <input type="number" id="adjust-qty" min="1" placeholder="Ex: 5" required>
+            </div>
+
+            <div class="form-group">
+              <label for="adjust-responsible">Responsável (Obrigatório)</label>
+              <input type="text" id="adjust-responsible" placeholder="Ex: Guilherme Domingos" required>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="adjust-justification">Justificativa (Obrigatória)</label>
+              <textarea id="adjust-justification" rows="2" placeholder="Descreva formalmente o motivo..." required></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top: 15px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Aplicar Ajuste</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PANEL 4: ORDENS DE COMPRA -->
+    <div class="tab-panel" id="panel-ordens">
+      <div class="card-section" id="card-ordens-list">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Ordens de Compra</h2>
+            <span class="card-subtitle">Reposição de itens no fornecedor.</span>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div style="display:flex; justify-content: space-between; align-items:center; gap: 15px;">
+          <div class="search-container" id="po-search-container">
+            <input type="text" id="po-search-input" placeholder="Filtrar ordens..." oninput="handlePOSearch()">
+          </div>
+          <button class="btn" onclick="resetPOSearch()">Limpar Filtro</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Código OC</th>
+                <th>Fornecedor</th>
+                <th>Material Solicitado</th>
+                <th>Qtd Pedida</th>
+                <th>Valor Estimado</th>
+                <th>Data Emissão</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="po-table-body">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 5: ENTREGAS DE FORNECEDORES -->
+    <div class="tab-panel" id="panel-entregas">
+      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+        <button class="btn btn-primary" id="btn-tab-timeline-delivery" onclick="switchEntregasSubTab('status')">Acompanhar Entrega</button>
+        <button class="btn" id="btn-tab-rejected-delivery" onclick="switchEntregasSubTab('rejected')">Cargas Rejeitadas</button>
+      </div>
+
+      <!-- SUB-TAB 1: TIMELINE DE ACOMPANHAMENTO -->
+      <div class="card-section" id="sub-panel-delivery-status">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Status de Rastreamento de Pedidos</h2>
+            <span class="card-subtitle">Progresso logístico das entregas em trânsito.</span>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:20px;">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código OC</th>
+                  <th>Fornecedor</th>
+                  <th>Material</th>
+                  <th>Qtd</th>
+                  <th>Status de Entrega</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="delivery-status-table-body">
+                <!-- JS Populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-section" style="background-color: var(--bg-tertiary);" id="delivery-timeline-panel">
+            <h3 style="font-size:0.9rem; margin-bottom:8px;">Selecione um pedido</h3>
+            <p style="color:var(--text-muted); font-size:0.75rem;">Clique em "Detalhes" na tabela para inspecionar a rota física.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: ENTREGAS REJEITADAS -->
+      <div class="card-section" id="sub-panel-delivery-rejected" style="display:none;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Histórico de Cargas Rejeitadas</h2>
+            <span class="card-subtitle">Log de materiais recusados no recebimento por inconformidades.</span>
+          </div>
+        </div>
+
+        <!-- Form to reject a delivery -->
+        <form id="reject-delivery-form" onsubmit="handleRejectDelivery(event)" style="border-bottom: 1px solid var(--border-color); padding-bottom:15px; margin-bottom:15px;">
+          <h3 style="font-size:0.85rem; margin-bottom:10px; color:var(--color-danger); font-weight:bold;">Registrar Carga Recusada (Devolução)</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="rej-po">Ordem de Compra</label>
+              <select id="rej-po" required>
+                <!-- Only non-delivered POs -->
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="rej-responsible">Responsável pela Recusa</label>
+              <input type="text" id="rej-responsible" placeholder="Ex: Felipe Cecconi" required>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="rej-reason">Motivo Formal</label>
+              <textarea id="rej-reason" rows="2" placeholder="Descreva a avaria ou divergência..." required></textarea>
+            </div>
+          </div>
+          <div style="margin-top: 12px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-danger">Salvar Devolução</button>
+          </div>
+        </form>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Código OC</th>
+                <th>Fornecedor</th>
+                <th>Data</th>
+                <th>Inspecionado Por</th>
+                <th>Motivo</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rejected-deliveries-table-body">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 6: PAGAMENTOS -->
+    <div class="tab-panel" id="panel-pagamentos">
+      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+        <button class="btn btn-primary" id="btn-tab-pay-form" onclick="switchPagamentosSubTab('pay')">Efetuar Pagamento</button>
+        <button class="btn" id="btn-tab-pay-report" onclick="switchPagamentosSubTab('report')">Relatório de Transações</button>
+      </div>
+
+      <!-- SUB-TAB 1: REGISTRAR PAGAMENTO -->
+      <div class="card-section" id="sub-panel-pay-form">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Registrar Pagamento de Fatura</h2>
+            <span class="card-subtitle">Especificação da forma de pagamento utilizada para liquidar OC.</span>
+          </div>
+        </div>
+
+        <form id="payment-form" onsubmit="handleRegisterPayment(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pay-po">Ordem de Compra</label>
+              <select id="pay-po" required onchange="onPaymentPOChange()">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="pay-method">Forma de Pagamento</label>
+              <select id="pay-method" required>
+                <option value="Transferência Bancária">Transferência Bancária</option>
+                <option value="Cheque">Cheque</option>
+                <option value="Dinheiro">Dinheiro</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="pay-amount">Valor</label>
+              <input type="text" id="pay-amount" readonly placeholder="Carregando valor...">
+            </div>
+
+            <div class="form-group">
+              <label for="pay-date">Data de Pagamento</label>
+              <input type="date" id="pay-date" required>
+            </div>
+          </div>
+
+          <div style="margin-top: 15px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Liquidar Fatura</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SUB-TAB 2: HISTÓRICO DE PAGAMENTOS -->
+      <div class="card-section" id="sub-panel-pay-report" style="display:none;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Histórico de Quitações</h2>
+            <span class="card-subtitle">Valores liquidados e comprovantes fiscais.</span>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content: flex-end; margin-bottom: 8px;">
+          <button class="btn" onclick="exportPaymentReport()">Exportar Relatório</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Cód Transação</th>
+                <th>OC Relacionada</th>
+                <th>Fornecedor</th>
+                <th>Forma de Pagamento</th>
+                <th>Valor Pago</th>
+                <th>Data</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="payments-table-body">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 7: CADASTROS -->
+    <div class="tab-panel" id="panel-cadastros">
+      <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+        <button class="btn btn-primary" id="btn-tab-supplier-reg" onclick="switchCadastrosSubTab('supplier')">Fornecedores</button>
+        <button class="btn" id="btn-tab-product-reg" onclick="switchCadastrosSubTab('product')">Materiais</button>
+      </div>
+
+      <!-- FORNECEDORES -->
+      <div class="card-section" id="sub-panel-supplier-reg">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Cadastro de Fornecedor</h2>
+            <span class="card-subtitle">Cadastre novos parceiros comerciais.</span>
+          </div>
+        </div>
+
+        <form id="supplier-form" onsubmit="handleRegisterSupplier(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="supp-name">Nome / Razão Social</label>
+              <input type="text" id="supp-name" placeholder="Ex: Tubos Tigre S.A." required>
+            </div>
+
+            <div class="form-group">
+              <label for="supp-cnpj">CNPJ</label>
+              <input type="text" id="supp-cnpj" placeholder="Ex: 00.000.000/0001-00" required>
+            </div>
+
+            <div class="form-group">
+              <label for="supp-email">E-mail</label>
+              <input type="email" id="supp-email" placeholder="comercial@fornecedor.com.br" required>
+            </div>
+
+            <div class="form-group">
+              <label for="supp-phone">Telefone</label>
+              <input type="text" id="supp-phone" placeholder="(47) 99999-9999" required>
+            </div>
+          </div>
+
+          <div style="margin-top: 15px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Salvar Fornecedor</button>
+          </div>
+        </form>
+
+        <div style="margin-top: 15px;">
+          <h3 style="font-size:0.85rem; margin-bottom:8px; color:var(--text-muted);">Fornecedores Cadastrados</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome / Fornecedor</th>
+                  <th>CNPJ</th>
+                  <th>E-mail</th>
+                  <th>Telefone</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="suppliers-table-body">
+                <!-- JS Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATERIAIS -->
+      <div class="card-section" id="sub-panel-product-reg" style="display:none;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Gerenciar Material</h2>
+            <span class="card-subtitle">Cadastre novos itens no catálogo de materiais.</span>
+          </div>
+        </div>
+
+        <form id="product-form" onsubmit="handleRegisterProduct(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prod-name">Nome do Item</label>
+              <input type="text" id="prod-name" placeholder="Ex: Areia Grossa m³" required>
+            </div>
+
+            <div class="form-group">
+              <label for="prod-category">Categoria</label>
+              <select id="prod-category" required>
+                <option value="Alvenaria">Alvenaria</option>
+                <option value="Hidráulica">Hidráulica</option>
+                <option value="Elétrica">Elétrica</option>
+                <option value="Ferramentas">Ferramentas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="prod-min">Limite de Alerta Mínimo</label>
+              <input type="number" id="prod-min" min="1" placeholder="Ex: 20" required>
+            </div>
+
+            <div class="form-group">
+              <label for="prod-initial-qty">Estoque Inicial</label>
+              <input type="number" id="prod-initial-qty" min="0" placeholder="Ex: 50" required>
+            </div>
+          </div>
+
+          <div style="margin-top: 15px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Cadastrar Material</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PANEL 8: RELATÓRIOS & PREVISÃO -->
+    <div class="tab-panel" id="panel-relatorios">
+      <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+        <!-- RF17 Chart -->
+        <div class="card-section">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">Balanço de Solicitações</h2>
+              <span class="card-subtitle">Solicitações atendidas vs rejeitadas.</span>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-requests"></canvas>
+          </div>
+        </div>
+
+        <!-- RF19 Chart -->
+        <div class="card-section">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">Previsão de Consumo (7 dias)</h2>
+              <span class="card-subtitle">Projeção estimada de movimentação para os próximos dias.</span>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-forecast"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RF09 Report -->
+      <div class="card-section">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Níveis de Estoque (Contabilidade)</h2>
+            <span class="card-subtitle">Saldos e custos consolidados para controle financeiro.</span>
+          </div>
+        </div>
+        
+        <div style="display:flex; justify-content: space-between; align-items:center; border-bottom: 1px solid var(--border-color); padding-bottom:12px; margin-bottom:12px;">
+          <p style="font-size:0.75rem; color:var(--text-muted);">
+            Exportação de saldo contábil valorizado.
+          </p>
+          <button class="btn btn-primary" onclick="exportAccountingStockReport()">
+            Emitir Relatório Contábil
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Material</th>
+                <th>Qtd Atual</th>
+                <th>Custo Unitário</th>
+                <th>Valor do Estoque</th>
+                <th>Auditado</th>
+              </tr>
+            </thead>
+            <tbody id="accounting-stock-table-body">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 9: GERENCIAR USUÁRIO -->
+    <div class="tab-panel" id="panel-usuarios">
+      <div class="card-section">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Gerenciamento de Usuários</h2>
+            <span class="card-subtitle">Controle de acessos e logins de operadores.</span>
+          </div>
+        </div>
+
+        <form id="user-form" onsubmit="handleRegisterUser(event)" style="border-bottom: 1px solid var(--border-color); padding-bottom:15px; margin-bottom:15px;">
+          <h3 style="font-size:0.85rem; margin-bottom:10px; color:var(--color-primary); font-weight:bold;">Adicionar Novo Usuário</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="user-name">Nome</label>
+              <input type="text" id="user-name" placeholder="Ex: Felipe Cecconi" required>
+            </div>
+
+            <div class="form-group">
+              <label for="user-login">Login</label>
+              <input type="text" id="user-login" placeholder="felipe.cecconi" required>
+            </div>
+
+            <div class="form-group">
+              <label for="user-role">Cargo / Perfil</label>
+              <select id="user-role" required>
+                <option value="Funcionário">Funcionário</option>
+                <option value="Administrador">Administrador</option>
+                <option value="Contabilidade">Contabilidade</option>
+                <option value="Logística">Logística</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 12px; display:flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+          </div>
+        </form>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome Completo</th>
+                <th>Login</th>
+                <th>Perfil Atribuído</th>
+                <th>Estado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <!-- JS Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- -------------------- MODALS -------------------- -->
+
+  <!-- Modal Comprovante de Pagamento (RF13) -->
+  <div class="modal-overlay" id="receipt-modal">
+    <div class="modal-box">
+      <div class="modal-body">
+        <div class="receipt-box" id="receipt-printable-area">
+          <div class="receipt-header">
+            <h3>MUNDO DO MATERIAL</h3>
+            <p>COMPROVANTE DE PAGAMENTO</p>
+          </div>
+          <div class="receipt-body">
+            <div class="receipt-row">
+              <span>Cód Transação:</span>
+              <strong id="rec-id">TR-88219</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Ordem Compra:</span>
+              <strong id="rec-po">OC-001</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Fornecedor:</span>
+              <strong id="rec-supplier">Votorantim Cimentos</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Data Processamento:</span>
+              <strong id="rec-datetime">30/06/2026 11:45</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Forma de Pagamento:</span>
+              <strong id="rec-method">Transferência</strong>
+            </div>
+            <div style="border-top:1px dashed #333; margin:6px 0;"></div>
+            <div class="receipt-row" style="font-weight:bold;">
+              <span>VALOR LIQUIDADO:</span>
+              <strong id="rec-value">R$ 3.500,00</strong>
+            </div>
+          </div>
+          <div class="receipt-footer">
+            <p>Status: LIQUIDADO</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('receipt-modal')">Fechar</button>
+        <button class="btn btn-primary" onclick="window.print()">Imprimir (PDF)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline Delivery Modal (RF08) -->
+  <div class="modal-overlay" id="delivery-modal">
+    <div class="modal-box">
+      <div class="modal-body">
+        <h3 style="font-size:0.95rem; margin-bottom:10px; font-weight:bold;">Rastreamento Logístico</h3>
+        <div id="modal-timeline-target">
+          <!-- Timeline will be injected here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('delivery-modal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- HELPER RFS OVERLAY ASSISTANT -->
+  <button class="rf-overlay-trigger" onclick="toggleRFList()">
+    Mapeamento RFS (20)
+  </button>
+  
+  <div class="rf-list-modal" id="rf-list-modal">
+    <div class="rf-list-header">
+      <span>Requisitos Funcionais</span>
+      <button class="btn" style="padding: 1px 4px; font-size: 0.65rem;" onclick="toggleRFList()">X</button>
+    </div>
+    
+    <div class="rf-list-item" onclick="triggerRF('RF01')">
+      <span class="rf-list-item-title">RF01 &bull; Solicitar materiais</span>
+      <span class="rf-list-item-desc">Formulário de requisições de saídas.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF02')">
+      <span class="rf-list-item-title">RF02 &bull; Gerenciar produtos</span>
+      <span class="rf-list-item-desc">Tabela de controle físico de saldos.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF03')">
+      <span class="rf-list-item-title">RF03 &bull; Lote na entrada</span>
+      <span class="rf-list-item-desc">Recebimento físico exige código do lote.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF04')">
+      <span class="rf-list-item-title">RF04 &bull; Gerar Ordem Compra</span>
+      <span class="rf-list-item-desc">Disparo automático de OC ao atingir nível mínimo.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF05')">
+      <span class="rf-list-item-title">RF05 &bull; Entregas rejeitadas</span>
+      <span class="rf-list-item-desc">Logs de devoluções de cargas fornecedoras.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF06')">
+      <span class="rf-list-item-title">RF06 &bull; Exibir status da OC</span>
+      <span class="rf-list-item-desc">Listagem e status de OCs.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF07')">
+      <span class="rf-list-item-title">RF07 &bull; Registrar entrada</span>
+      <span class="rf-list-item-desc">Recebimento de materiais em estoque.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF08')">
+      <span class="rf-list-item-title">RF08 &bull; Status da entrega</span>
+      <span class="rf-list-item-desc">Rastreamento logístico e timelines.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF09')">
+      <span class="rf-list-item-title">RF09 &bull; Relatório contábil</span>
+      <span class="rf-list-item-desc">Demonstrativo financeiro do inventário.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF10')">
+      <span class="rf-list-item-title">RF10 &bull; Fornecedores</span>
+      <span class="rf-list-item-desc">Inclusão e listagem de parceiros comerciais.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF11')">
+      <span class="rf-list-item-title">RF11 &bull; Gerenciar material</span>
+      <span class="rf-list-item-desc">Cadastro de novos materiais no catálogo.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF12')">
+      <span class="rf-list-item-title">RF12 &bull; Forma de pagamento</span>
+      <span class="rf-list-item-desc">Quitação de faturas vinculando forma de pagamento.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF13')">
+      <span class="rf-list-item-title">RF13 &bull; Comprovantes</span>
+      <span class="rf-list-item-desc">Geração de recibos em formato impresso.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF14')">
+      <span class="rf-list-item-title">RF14 &bull; Relatório financeiro</span>
+      <span class="rf-list-item-desc">Lista e consolidação de pagamentos realizados.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF15')">
+      <span class="rf-list-item-title">RF15 &bull; Buscar ordens</span>
+      <span class="rf-list-item-desc">Barra de busca para filtrar ordens de compra.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF16')">
+      <span class="rf-list-item-title">RF16 &bull; Ajustes manuais</span>
+      <span class="rf-list-item-desc">Ajuste de saldo com justificativa e responsável.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF17')">
+      <span class="rf-list-item-title">RF17 &bull; Gráfico de solicitações</span>
+      <span class="rf-list-item-desc">Proporção gráfica de atendidas vs rejeitadas.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF18')">
+      <span class="rf-list-item-title">RF18 &bull; Auditoria de movimentações</span>
+      <span class="rf-list-item-desc">Histórico geral detalhado de movimentações.</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF19')">
+      <span class="rf-list-item-title">RF19 &bull; Previsões de consumo</span>
+      <span class="rf-list-item-desc">Gráfico com projeção periódica de consumo (7 dias).</span>
+    </div>
+    <div class="rf-list-item" onclick="triggerRF('RF20')">
+      <span class="rf-list-item-title">RF20 &bull; Usuários</span>
+      <span class="rf-list-item-desc">Configuração e logins de operadores do sistema.</span>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
