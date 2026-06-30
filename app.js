@@ -1197,26 +1197,26 @@ function toggleRFList() {
 
 function triggerRF(rfId) {
   const mapping = {
-    "RF01": { tab: "solicitacoes", highlightId: "card-solicitacoes-form", msg: "Simule uma Solicitação. Preencha o solicitante, escolha o item e digite a quantidade." },
-    "RF02": { tab: "estoque", subtab: "list", highlightId: "sub-panel-stock-list", msg: "Controle de estoque. Mostra os saldos e destaca críticos em vermelho." },
-    "RF03": { tab: "estoque", subtab: "entry", highlightId: "sub-panel-stock-entry", msg: "Exige registrar o lote no formulário de recebimento físico." },
-    "RF04": { tab: "ordens", highlightId: "card-ordens-list", msg: "Gera OC automática se o estoque baixar do limite. Faça uma solicitação maior que o estoque para testar." },
-    "RF05": { tab: "entregas", subtab: "rejected", highlightId: "sub-panel-delivery-rejected", msg: "Histórico e registro de devoluções de cargas fornecedoras." },
-    "RF06": { tab: "ordens", highlightId: "card-ordens-list", msg: "Tabela com status das ordens de compra emitidas." },
-    "RF07": { tab: "estoque", subtab: "entry", highlightId: "sub-panel-stock-entry", msg: "Entrada de materiais associado a uma ordem de compra." },
-    "RF08": { tab: "entregas", subtab: "status", highlightId: "sub-panel-delivery-status", msg: "Status de entrega e timeline de rastreamento." },
-    "RF09": { tab: "relatorios", highlightId: "panel-relatorios", msg: "Relatórios de estoque valorizados para a contabilidade." },
-    "RF10": { tab: "cadastros", subtab: "supplier", highlightId: "sub-panel-supplier-reg", msg: "Adicionar e listar fornecedores cadastrados." },
-    "RF11": { tab: "cadastros", subtab: "product", highlightId: "sub-panel-product-reg", msg: "Adicionar novos produtos no catálogo de materiais." },
-    "RF12": { tab: "pagamentos", subtab: "pay", highlightId: "sub-panel-pay-form", msg: "Liquidar faturas associando a forma de pagamento utilizada." },
-    "RF13": { tab: "pagamentos", subtab: "report", highlightId: "sub-panel-pay-report", msg: "Clique em 'Comprovante' na tabela para ver o recibo impresso." },
-    "RF14": { tab: "pagamentos", subtab: "report", highlightId: "sub-panel-pay-report", msg: "Planilha de consolidação de quitações a fornecedores." },
-    "RF15": { tab: "ordens", highlightId: "po-search-container", msg: "Use a barra de busca rápida para filtrar ordens de compra." },
-    "RF16": { tab: "estoque", subtab: "adjust", highlightId: "sub-panel-stock-adjust", msg: "Ajuste de saldo com justificativa e responsável obrigatórios." },
-    "RF17": { tab: "relatorios", highlightId: "panel-relatorios", msg: "Proporção gráfica de solicitações atendidas vs rejeitadas." },
-    "RF18": { tab: "dashboard", highlightId: "panel-dashboard", msg: "Histórico geral de auditoria e movimentações de inventário." },
-    "RF19": { tab: "relatorios", highlightId: "panel-relatorios", msg: "Previsões dinâmicas de consumo de insumos para 7 dias." },
-    "RF20": { tab: "usuarios", highlightId: "panel-usuarios", msg: "Gerenciamento e logins de operadores do sistema." }
+    "RF01": { tab: "solicitacoes", highlightId: "card-solicitacoes-form" },
+    "RF02": { tab: "estoque", subtab: "list", highlightId: "sub-panel-stock-list" },
+    "RF03": { tab: "estoque", subtab: "entry", highlightId: "sub-panel-stock-entry" },
+    "RF04": { tab: "ordens", highlightId: "card-ordens-list" },
+    "RF05": { tab: "entregas", subtab: "rejected", highlightId: "sub-panel-delivery-rejected" },
+    "RF06": { tab: "ordens", highlightId: "card-ordens-list" },
+    "RF07": { tab: "estoque", subtab: "entry", highlightId: "sub-panel-stock-entry" },
+    "RF08": { tab: "entregas", subtab: "status", highlightId: "sub-panel-delivery-status" },
+    "RF09": { tab: "relatorios", highlightId: "panel-relatorios" },
+    "RF10": { tab: "cadastros", subtab: "supplier", highlightId: "sub-panel-supplier-reg" },
+    "RF11": { tab: "cadastros", subtab: "product", highlightId: "sub-panel-product-reg" },
+    "RF12": { tab: "pagamentos", subtab: "pay", highlightId: "sub-panel-pay-form" },
+    "RF13": { tab: "pagamentos", subtab: "report", highlightId: "sub-panel-pay-report" },
+    "RF14": { tab: "pagamentos", subtab: "report", highlightId: "sub-panel-pay-report" },
+    "RF15": { tab: "ordens", highlightId: "po-search-container" },
+    "RF16": { tab: "estoque", subtab: "adjust", highlightId: "sub-panel-stock-adjust" },
+    "RF17": { tab: "relatorios", highlightId: "panel-relatorios" },
+    "RF18": { tab: "dashboard", highlightId: "panel-dashboard" },
+    "RF19": { tab: "relatorios", highlightId: "panel-relatorios" },
+    "RF20": { tab: "usuarios", highlightId: "panel-usuarios" }
   };
   
   const setup = mapping[rfId];
@@ -1243,33 +1243,51 @@ function triggerRF(rfId) {
     
     setTimeout(() => {
       element.style.outline = "none";
-    }, 4500);
+    }, 500);
   }
-  
-  showToast(`${rfId}: ${setup.msg}`, "info");
 }
 
-// --- KEYBOARD ACCESSIBILITY (Esc key to close modals) ---
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" || event.key === "Esc") {
+// --- KEYBOARD & CLICK ACCESSIBILITY (Esc or Click Outside to close modals) ---
+
+// Handle Esc Key
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" || event.key === "Esc" || event.keyCode === 27) {
     // Close RF list modal
     const rfModal = document.getElementById("rf-list-modal");
     if (rfModal && rfModal.classList.contains("active")) {
       rfModal.classList.remove("active");
-      showToast("Navegador RFS ocultado.", "info");
     }
     
-    // Close payment receipt modal
-    const receiptModal = document.getElementById("receipt-modal");
-    if (receiptModal && receiptModal.classList.contains("active")) {
-      receiptModal.classList.remove("active");
-    }
-    
-    // Close delivery timeline modal
-    const deliveryModal = document.getElementById("delivery-modal");
-    if (deliveryModal && deliveryModal.classList.contains("active")) {
-      deliveryModal.classList.remove("active");
+    // Close other modals
+    document.querySelectorAll(".modal-overlay").forEach(modal => {
+      modal.classList.remove("active");
+    });
+  }
+});
+
+// Handle Click Outside for RF List Modal
+document.addEventListener("click", (event) => {
+  const rfModal = document.getElementById("rf-list-modal");
+  const triggerBtn = document.querySelector(".rf-overlay-trigger");
+  
+  if (rfModal && rfModal.classList.contains("active")) {
+    // If the click is NOT inside the modal and NOT on the trigger button
+    if (!rfModal.contains(event.target) && !triggerBtn.contains(event.target)) {
+      rfModal.classList.remove("active");
     }
   }
 });
+
+// Handle click on dark backdrop overlay to close modal box
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".modal-overlay").forEach(overlay => {
+    overlay.addEventListener("click", (event) => {
+      // Only close if clicking the backdrop itself, not the modal content inside
+      if (event.target === overlay) {
+        overlay.classList.remove("active");
+      }
+    });
+  });
+});
+
 
