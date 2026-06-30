@@ -1,46 +1,54 @@
-# Mundo do Material - Mockups Interativos dos RFS
+# Mundo do Material - Protótipo de Homologação de Requisitos Funcionais
 
-Este diretório contém os protótipos de alta fidelidade e interativos desenvolvidos para validar exclusivamente os **Requisitos Funcionais (RFS)** do trabalho de Engenharia de Software.
+Este diretório contém a implementação do protótipo interativo desenvolvido para a validação dos vinte Requisitos Funcionais (RFS) descritos no escopo do projeto da disciplina de Engenharia de Software.
 
-## 🚀 Como Executar
-Basta dar um duplo clique no arquivo [index.html](file:///home/machado/Downloads/alano/index.html) ou abri-lo em qualquer navegador web moderno. O protótipo é autônomo, responsivo e não necessita de nenhum servidor ou banco de dados externo.
+## Instruções de Execução
 
----
+O protótipo foi desenvolvido como uma Single Page Application (SPA) estática. Para executá-lo:
 
-## 🛠️ Tecnologias Utilizadas
-1. **Estrutura:** HTML5 Semântico com foco em acessibilidade e IDs únicos.
-2. **Estilização:** CSS3 Vanilla no estilo minimalista/brutalist (modo escuro) baseado no Sourcehut (sr.ht) — livre de gradients, sombras e arredondamentos desnecessários.
-3. **Comportamento e Simulação:** JavaScript nativo (ES6+) para gerenciamento de estado em tempo real e simulação interativa dos fluxos operacionais (com suporte a tecla `Esc` para fechar modais).
-4. **Gráficos:** Chart.js via CDN para plotagem de relatórios e previsões.
-5. **Ícones:** Baseado em textos e símbolos nativos da web (sem ícones externos de decoração).
+1. Acesse o diretório do projeto.
+2. Abra o arquivo index.html em qualquer navegador de internet moderno.
 
----
+A aplicação é autônoma, roda inteiramente no cliente e não necessita de banco de dados local ou servidores adicionais.
 
-## 📋 Mapeamento de Requisitos Funcionais (RFS)
+## Tecnologias Utilizadas
 
-O protótipo conta com um **assistente flutuante ("Mapeamento RFS")** no canto inferior esquerdo. Ao clicar em qualquer requisito na lista, o painel correto é aberto, o widget correspondente é realçado com uma borda brilhante e instruções de teste são exibidas em tela.
+* Estrutura: HTML5 semântico.
+* Estilização: CSS3 nativo seguindo uma identidade visual minimalista em modo escuro inspirada no Sourcehut (sr.ht), com fontes monoespacadas e foco em legibilidade.
+* Lógica e Estado: JavaScript (ES6) nativo para gerenciamento de dados em memória e comportamento interativo de formulários e tabelas.
+* Gráficos: Biblioteca Chart.js carregada via CDN para renderização de relatórios.
 
-Aqui está o resumo de como cada RF foi simulado:
+## Organização da Interface e Funcionalidades
 
-| Requisito | Título / Descrição | Onde testar no Protótipo |
-| :--- | :--- | :--- |
-| **RF01** | Solicitar materiais | Guia **Solicitações** &rarr; Nova Solicitação. |
-| **RF02** | Gerenciar produtos em estoque | Guia **Estoque & Lotes** (Lista) &rarr; Tabela de saldos físicos. |
-| **RF03** | Código do lote no recebimento | Guia **Estoque & Lotes** (Entrada) &rarr; Campo obrigatório no formulário de entrada. |
-| **RF04** | Gerar ordem de compra (Estoque Baixo) | Guia **Ordens de Compra** &rarr; Sistema gera automaticamente uma OC no status `Gerada` se o estoque descer abaixo do mínimo. |
-| **RF05** | Entregas fornecedores rejeitadas | Guia **Entregas Fornecedores** (Rejeitadas) &rarr; Log e registro de devoluções. |
-| **RF06** | Status das ordens de compra | Guia **Ordens de Compra** &rarr; Tabela mostrando status das OCs. |
-| **RF07** | Registrar entrada de materiais | Guia **Estoque & Lotes** (Entrada) &rarr; Formulário de entrada física de insumos. |
-| **RF08** | Gerenciar status da entrega | Guia **Entregas Fornecedores** (Status) &rarr; Linha do tempo visual simulando o trajeto físico dos pedidos. |
-| **RF09** | Relatório de estoque para contabilidade | Guia **Relatórios & Previsão** &rarr; Tabela e botão de emissão. |
-| **RF10** | Gerenciar fornecedores | Guia **Cadastros** (Fornecedores) &rarr; Adicionar e visualizar fornecedores. |
-| **RF11** | Gerenciar Material | Guia **Cadastros** (Materiais) &rarr; Adicionar e cadastrar itens no catálogo. |
-| **RF12** | Registrar formas de pagamento | Guia **Pagamentos** (Liquidante) &rarr; Liquidação de faturas de OCs especificando a forma de pagamento. |
-| **RF13** | Emitir comprovante de pagamentos | Guia **Pagamentos** (Relatório) &rarr; Botão "Comprovante" abre recibo digital pronto para impressão. |
-| **RF14** | Emitir relatórios de pagamentos | Guia **Pagamentos** (Relatório) &rarr; Tabela e exportação de pagamentos. |
-| **RF15** | Pesquisa de ordem de compra | Guia **Ordens de Compra** &rarr; Barra de pesquisa rápida que filtra instantaneamente por fornecedor, item ou status. |
-| **RF16** | Ajustes manuais no inventário | Guia **Estoque & Lotes** (Ajuste) &rarr; Ajuste manual com justificativa e responsável obrigatórios. |
-| **RF17** | Relatórios de solicitações | Guia **Relatórios & Previsão** &rarr; Gráfico de rosca mostrando solicitações atendidas vs rejeitadas. |
-| **RF18** | Registrar movimentações de estoque | Guia **Dashboard** &rarr; Linha do tempo de auditoria contendo cada registro e movimentação. |
-| **RF19** | Previsão de consumo (7 dias) | Guia **Relatórios & Previsão** &rarr; Gráfico de linha simulando a estimativa preditiva do consumo futuro de insumos. |
-| **RF20** | Gerenciar Usuário | Guia **Usuários** &rarr; Cadastro e gerenciamento de perfis. |
+A interface principal está dividida em módulos acessíveis através do menu lateral:
+
+* Dashboard: Exibe indicadores consolidados de estoque, ordens abertas e devoluções, além da linha do tempo de auditoria (histórico geral de logs do sistema).
+* Solicitações: Formulário de requisição de materiais por operadores e histórico de solicitações processadas.
+* Estoque e Lotes: Visualização física de saldo em estoque, formulário de recebimento de cargas vinculadas a Ordens de Compra e ferramenta de ajuste manual de inventário.
+* Ordens de Compra: Tabela geral de ordens emitidas com status dinâmicos e sistema de pesquisa rápida.
+* Entregas Fornecedores: Acompanhamento de rotas logísticas e registro de ocorrências de cargas rejeitadas na triagem.
+* Pagamentos: Liquidante financeiro de faturas de fornecedores e histórico de transações com emissão de comprovantes imprimíveis.
+* Cadastros: Cadastro de novos fornecedores e inclusão de materiais no catálogo técnico da empresa.
+* Relatórios e Previsão: Gráficos dinâmicos de balanço de solicitações e de previsão preditiva de consumo para os próximos sete dias.
+* Usuários: Listagem e cadastro de colaboradores com diferentes perfis de acesso no sistema.
+
+## Assistente de Validação (Mapeamento RFS)
+
+Para fins de correção e auditoria acadêmica, o protótipo inclui um assistente flutuante no canto inferior esquerdo intitulado "Mapeamento RFS". 
+
+Ao abrir o menu e selecionar qualquer um dos vinte requisitos (RF01 a RF20):
+1. A aplicação navega automaticamente para a guia correspondente.
+2. O formulário ou tabela responsável pelo requisito é realçado temporariamente com uma borda azul.
+3. Um aviso em tela explica o comportamento esperado para a validação daquele requisito.
+
+Esta abordagem permite testar individualmente as restrições e fluxos de cada funcionalidade em uma interface limpa, onde as etiquetas técnicas de requisitos não poluem o fluxo normal de uso do sistema.
+
+## Simulação de Fluxos Operacionais
+
+O sistema de estado interno permite simular cenários realistas durante os testes:
+
+* Validação de Saldo: Se uma solicitação exceder o saldo atual em estoque, o sistema altera o status da requisição para "Rejeitada", registrando a recusa no log geral de movimentações.
+* Compra Automática: Reduzir a quantidade de cimento ou tijolo abaixo do limite mínimo definido dispara de forma automatizada a emissão de uma nova Ordem de Compra para reposição de estoque.
+* Lote Obrigatório: A entrada física de materiais exige a inserção e associação do lote correspondente, atualizando o catálogo com a informação registrada.
+* Ajuste com Justificativa: Alterações manuais de contagem de estoque bloqueiam o envio caso o nome do responsável ou a justificativa não sejam informados.
+* Ciclo de Sete Dias: O botão no cabeçalho permite avançar o ciclo de tempo do sistema, recalculando os dados de consumo futuro e consolidando o balanço de ativos contábeis.
