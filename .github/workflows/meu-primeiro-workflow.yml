@@ -1,0 +1,15 @@
+name: Meu Primeiro Workflow
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  dizer-ola:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Passo 1: Checkout do código"
+        uses: actions/checkout@v4
+      - name: "Passo 2: Exibir uma mensagem"
+            run: echo "Olá, mundo! Meu primeiro workflow funcionou!"
+
