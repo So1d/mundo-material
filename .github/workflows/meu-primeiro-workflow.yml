@@ -11,5 +11,4 @@ jobs:
       - name: "Passo 1: Checkout do código"
         uses: actions/checkout@v4
       - name: "Passo 2: Exibir uma mensagem"
-            run: echo "Olá, mundo! Meu primeiro workflow funcionou!"
-
+        run: echo "Olá, mundo! Meu primeiro workflow funcionou!"
