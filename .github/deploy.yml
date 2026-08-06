@@ -1,9 +1,9 @@
-name: Deploy Simples pro GitHub Pages
+name: Deploy GitHub Pages (HTML/CSS/JS)
 
 on:
   push:
     branches: ["main"]
-  workflow_dispatch: # Adiciona o botão mágico pra você rodar na mão na hora de gravar o vídeo
+  workflow_dispatch: # Botão pra você rodar na hora de gravar
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.' # Pega tudo da pasta principal
+          path: '.' # Se os arquivos estiverem numa subpasta (ex: 'src'), mude aqui para './src'
           
       - name: Deploy to GitHub Pages
         id: deployment
